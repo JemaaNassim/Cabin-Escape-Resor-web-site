@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { PencilSquareIcon } from "@heroicons/react/24/solid";
 import { format, formatDistance, isPast, isToday, parseISO } from "date-fns";
 import DeleteReservation from "./DeleteReservation";
+import CabinImage from "@/app/_components/CabinImage";
 
 import PaymentModal from "./paiments";
 
@@ -31,10 +31,10 @@ function ReservationCard({ booking, onDelete }) {
     <>
       <div className="flex border border-primary-800">
         <div className="relative h-32 aspect-square">
-          <Image
+          <CabinImage
             src={image}
             alt={`Cabin ${name}`}
-            fill
+            sizes="8rem"
             className="object-cover border-r border-primary-800"
             priority
           />

@@ -23,7 +23,6 @@
     "@stripe/stripe-js": "^7.1.0",
     "@supabase/supabase-js": "^2.42.1",
     "ai": "^4.3.5",
-    "anchor-pki": "^0.3.2",
     "axios": "^1.8.4",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

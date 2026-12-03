@@ -1,5 +1,5 @@
-import Image from "next/image";
 import TextExpander from "@/app/_components/TextExpander";
+import CabinImage from "@/app/_components/CabinImage";
 import { EyeSlashIcon, MapPinIcon, UsersIcon } from "@heroicons/react/24/solid";
 
 function Cabin({ cabin }) {
@@ -8,10 +8,10 @@ function Cabin({ cabin }) {
 
   return (
     <div className="grid grid-cols-[3fr_4fr] gap-20 border border-primary-800 py-3 px-10 mb-24">
-      <div className="relative scale-[1.15] -translate-x-3">
-        <Image
+      <div className="relative min-h-[28rem] scale-[1.15] -translate-x-3">
+        <CabinImage
           src={image}
-          fill
+          sizes="(max-width: 1279px) 40vw, 550px"
           className="object-cover"
           alt={`Cabin ${name}`}
         />

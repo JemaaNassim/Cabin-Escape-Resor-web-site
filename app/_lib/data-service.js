@@ -2,6 +2,27 @@ import { notFound } from "next/navigation";
 import { eachDayOfInterval } from "date-fns";
 import { supabase } from "./supabase";
 
+const CABIN_IMAGE_PATH = "/storage/v1/object/public/cabin-images/";
+const supabaseOrigin = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin;
+
+function normalizeCabinImage(cabin) {
+  if (!cabin?.image) return cabin;
+
+  const imageUrl = new URL(cabin.image);
+  if (!imageUrl.pathname.startsWith(CABIN_IMAGE_PATH)) return cabin;
+
+  imageUrl.hostname = new URL(supabaseOrigin).hostname;
+  imageUrl.pathname = imageUrl.pathname.replace(
+    /\/(cabin-\d{3})\.(?:avif|webp)$/i,
+    "/$1.jpg"
+  );
+
+  return {
+    ...cabin,
+    image: imageUrl.toString(),
+  };
+}
+
 /////////////
 // GET
 
@@ -20,7 +41,7 @@ export async function getCabin(id) {
     notFound();
   }
 
-  return data;
+  return normalizeCabinImage(data);
 }
 
 export async function getCabinPrice(id) {
@@ -51,7 +72,7 @@ export const getCabins = async function () {
     throw new Error("Cabins could not be loaded");
   }
 
-  return data;
+  return data.map(normalizeCabinImage);
 };
 
 // Guests are uniquely identified by their email address
@@ -96,7 +117,10 @@ export async function getBookings(guestId) {
     throw new Error("Bookings could not get loaded");
   }
 
-  return data;
+  return data.map((booking) => ({
+    ...booking,
+    cabins: normalizeCabinImage(booking.cabins),
+  }));
 }
 
 export async function getBookedDatesByCabinId(cabinId) {
@@ -143,15 +167,20 @@ export async function getSettings() {
 }
 
 export async function getCountries() {
-  try {
-    const res = await fetch(
-      "https://restcountries.com/v2/all?fields=name,flag"
-    );
-    const countries = await res.json();
-    return countries;
-  } catch {
-    throw new Error("Could not fetch countries");
+  const res = await fetch(
+    "https://countriesnow.space/api/v0.1/countries/flag/images"
+  );
+
+  if (!res.ok) {
+    throw new Error(`Could not fetch countries (${res.status})`);
   }
+
+  const { data } = await res.json();
+  if (!Array.isArray(data)) {
+    throw new Error("Countries response has an invalid format");
+  }
+
+  return data.map(({ name, flag }) => ({ name, flag }));
 }
 
 /////////////

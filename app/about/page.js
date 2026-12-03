@@ -52,6 +52,7 @@ export default function Page() {
         <Image
           src="/about-2.jpg"
           fill
+          sizes="(max-width: 1279px) 40vw, 512px"
           className="object-cover"
           alt="Family that manages The Wild Oasis"
         />

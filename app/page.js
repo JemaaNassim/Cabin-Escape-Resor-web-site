@@ -4,10 +4,11 @@ import bg from "@/public/bg.jpg";
 
 export default function Page() {
   return (
-    <main className="mt-80">
+    <main className="fixed inset-0 z-0 flex min-h-screen items-center justify-center">
       <Image
         src={bg}
         fill
+        sizes="100vw"
         placeholder="blur"
         quality={80}
         className="object-cover object-top"

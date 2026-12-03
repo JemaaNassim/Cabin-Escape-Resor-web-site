@@ -1,16 +1,16 @@
-import Image from "next/image";
 import Link from "next/link";
 import { UsersIcon } from "@heroicons/react/24/solid";
+import CabinImage from "@/app/_components/CabinImage";
 
 function CabinCard({ cabin }) {
   const { id, name, maxCapacity, regularPrice, discount, image } = cabin;
 
   return (
     <div className="flex border-primary-800 border">
-      <div className="flex-1 relative">
-        <Image
+      <div className="relative min-h-48 w-2/5 shrink-0">
+        <CabinImage
           src={image}
-          fill
+          sizes="(max-width: 639px) 50vw, (max-width: 1279px) 25vw, 320px"
           alt={`Cabin ${name}`}
           className="object-cover border-r border-primary-800"
         />
