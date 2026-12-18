@@ -2,6 +2,45 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-image:
+      radial-gradient(60rem 60rem at 85% -10%, rgba(198, 153, 99, 0.09), transparent 60%),
+      radial-gradient(50rem 50rem at -10% 20%, rgba(94, 130, 166, 0.12), transparent 55%);
+    background-attachment: fixed;
+  }
+
+  ::selection {
+    background-color: rgba(198, 153, 99, 0.85);
+    color: #141c24;
+  }
+
+  /* Scrollbar discrète et cohérente avec le thème sombre */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(198, 153, 99, 0.45) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  *::-webkit-scrollbar-thumb {
+    background-color: rgba(198, 153, 99, 0.4);
+    border-radius: 999px;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(198, 153, 99, 0.65);
+  }
+}
+
 @layer components {
   .spinner {
     margin: 3.2rem auto 1.6rem;
@@ -28,13 +67,127 @@
       transform: rotate(1turn);
     }
   }
+
+  /* ---------------------------------- */
+  /* Boutons                            */
+  /* ---------------------------------- */
+  .btn-gold {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-accent-500 px-7 py-3.5 text-sm font-semibold uppercase tracking-[0.14em] text-primary-950 shadow-lg shadow-accent-950/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-accent-400 hover:shadow-glow focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400 active:translate-y-0 disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-white/20 bg-white/5 px-7 py-3.5 text-sm font-semibold uppercase tracking-[0.14em] text-primary-50 backdrop-blur transition-all duration-300 hover:-translate-y-0.5 hover:border-accent-400/60 hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-primary-200 transition-colors hover:bg-white/5 hover:text-accent-300;
+  }
+
+  /* ---------------------------------- */
+  /* Surfaces                           */
+  /* ---------------------------------- */
+  .glass {
+    @apply border border-white/10 bg-white/[0.04] backdrop-blur-xl;
+  }
+
+  .section-label {
+    @apply inline-flex items-center gap-2 text-[0.7rem] font-semibold uppercase tracking-[0.28em] text-accent-400;
+  }
+
+  .section-title {
+    @apply font-display text-3xl font-semibold leading-tight text-primary-50 sm:text-4xl lg:text-[2.75rem];
+  }
+
+  .card-surface {
+    @apply rounded-3xl border border-white/10 bg-primary-900/40 shadow-card;
+  }
+
+  .text-gradient {
+    @apply bg-gradient-to-r from-accent-200 via-accent-400 to-accent-600 bg-clip-text text-transparent;
+  }
+
+  .field {
+    @apply w-full rounded-xl border border-white/10 bg-primary-950/60 px-4 py-3 text-base text-primary-50 placeholder:text-primary-500 focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/30;
+  }
 }
 
-/* For data picker */
-
+/* For date picker (react-day-picker v8) */
 .rdp {
-  --rdp-cell-size: 32px !important;
+  --rdp-cell-size: 38px !important;
   --rdp-accent-color: theme("colors.accent.500") !important;
-  --rdp-background-color: theme("colors.accent.600") !important;
+  --rdp-background-color: theme("colors.accent.500") !important;
+  --rdp-accent-color-dark: theme("colors.accent.500") !important;
+  --rdp-background-color-dark: theme("colors.accent.500") !important;
+  --rdp-outline: 2px solid theme("colors.accent.500") !important;
+  --rdp-outline-selected: 2px solid theme("colors.accent.500") !important;
   margin: 0 !important;
+  color: theme("colors.primary.200");
+  font-size: 0.95rem;
+}
+
+.rdp .rdp-month {
+  background: transparent;
+}
+
+.rdp .rdp-caption_label,
+.rdp .rdp-head_cell {
+  color: theme("colors.accent.200");
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.rdp .rdp-nav_button {
+  color: theme("colors.accent.300");
+}
+
+.rdp .rdp-nav_button:hover {
+  background-color: rgba(198, 153, 99, 0.15) !important;
+  color: theme("colors.accent.100");
+}
+
+.rdp .rdp-day {
+  border-radius: 999px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.rdp .rdp-day:hover:not(.rdp-day_disabled):not(.rdp-day_selected) {
+  background-color: rgba(198, 153, 99, 0.15);
+  color: theme("colors.accent.100");
+}
+
+.rdp .rdp-day_disabled {
+  opacity: 0.28;
+  text-decoration: line-through;
+}
+
+.rdp .rdp-day_selected,
+.rdp .rdp-day_range_start,
+.rdp .rdp-day_range_end {
+  background-color: theme("colors.accent.500") !important;
+  color: theme("colors.primary.950") !important;
+  font-weight: 700;
+}
+
+.rdp .rdp-day_range_middle {
+  background-color: rgba(198, 153, 99, 0.2) !important;
+  color: theme("colors.accent.100") !important;
+  border-radius: 0;
+}
+
+.rdp .rdp-day_today:not(.rdp-day_selected) {
+  box-shadow: inset 0 0 0 1px rgba(198, 153, 99, 0.6);
+  font-weight: 700;
+}
+
+.rdp .rdp-months {
+  justify-content: center;
+  gap: 2.5rem;
+}
+
+/* Ligne de texte coupée proprement */
+.clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }

@@ -2,6 +2,13 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
+const filters = [
+  { value: "all", label: "Toutes" },
+  { value: "small", label: "2—3 pers." },
+  { value: "medium", label: "4—7 pers." },
+  { value: "large", label: "8—12 pers." },
+];
+
 function Filter() {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -16,49 +23,26 @@ function Filter() {
   }
 
   return (
-    <div className="border border-primary-800 flex">
-      <Button
-        filter="all"
-        handleFilter={handleFilter}
-        activeFilter={activeFilter}
-      >
-        All cabins
-      </Button>
-      <Button
-        filter="small"
-        handleFilter={handleFilter}
-        activeFilter={activeFilter}
-      >
-        2&mdash;3 guests
-      </Button>
-      <Button
-        filter="medium"
-        handleFilter={handleFilter}
-        activeFilter={activeFilter}
-      >
-        4&mdash;7 guests
-      </Button>
-      <Button
-        filter="large"
-        handleFilter={handleFilter}
-        activeFilter={activeFilter}
-      >
-        8&mdash;12 guests
-      </Button>
-    </div>
-  );
-}
+    <div className="flex flex-wrap gap-1 rounded-full border border-white/10 bg-primary-950/60 p-1.5">
+      {filters.map((filter) => {
+        const isActive = filter.value === activeFilter;
 
-function Button({ filter, handleFilter, activeFilter, children }) {
-  return (
-    <button
-      className={`px-5 py-2 hover:bg-primary-700 ${
-        filter === activeFilter ? "bg-primary-700 text-primary-50" : ""
-      }`}
-      onClick={() => handleFilter(filter)}
-    >
-      {children}
-    </button>
+        return (
+          <button
+            key={filter.value}
+            type="button"
+            onClick={() => handleFilter(filter.value)}
+            className={`rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] transition-all ${
+              isActive
+                ? "bg-accent-500 text-primary-950 shadow-md"
+                : "text-primary-300 hover:bg-white/5 hover:text-accent-200"
+            }`}
+          >
+            {filter.label}
+          </button>
+        );
+      })}
+    </div>
   );
 }
 

@@ -4,7 +4,7 @@ import { auth } from "@/app/_lib/auth";
 import { getGuest } from "@/app/_lib/data-service";
 
 export const metadata = {
-  title: "Update profile",
+  title: "Mon profil",
 };
 
 export default async function Page() {
@@ -13,23 +13,25 @@ export default async function Page() {
 
   return (
     <div>
-      <h2 className="font-semibold text-2xl text-accent-400 mb-4">
-        Update your guest profile
+      <h2 className="font-display text-2xl font-semibold text-primary-50 sm:text-3xl">
+        Mon profil voyageur
       </h2>
 
-      <p className="text-lg mb-8 text-primary-200">
-        Providing the following information will make your check-in process
-        faster and smoother. See you soon!
+      <p className="mt-2 max-w-xl text-sm leading-relaxed text-primary-300">
+        Ces informations nous permettent de préparer votre arrivée et de
+        fluidifier votre check-in. Elles restent confidentielles.
       </p>
 
-      <UpdateProfileForm guest={guest}>
-        <SelectCountry
-          name="nationality"
-          id="nationality"
-          className="px-5 py-3 bg-primary-200 text-primary-800 w-full shadow-sm rounded-sm"
-          defaultCountry={guest.nationality}
-        />
-      </UpdateProfileForm>
+      <div className="mt-7">
+        <UpdateProfileForm guest={guest}>
+          <SelectCountry
+            name="nationality"
+            id="nationality"
+            className="field"
+            defaultCountry={guest.nationality}
+          />
+        </UpdateProfileForm>
+      </div>
     </div>
   );
 }

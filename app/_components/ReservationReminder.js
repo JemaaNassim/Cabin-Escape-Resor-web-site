@@ -1,7 +1,8 @@
 "use client";
 
-import { XMarkIcon } from "@heroicons/react/24/solid";
+import { CalendarDays, X } from "lucide-react";
 import { format } from "date-fns";
+import { fr } from "date-fns/locale";
 import { useReservation } from "./ReservationContext";
 
 function ReservationReminder() {
@@ -10,17 +11,22 @@ function ReservationReminder() {
   if (!range.from || !range.to) return null;
 
   return (
-    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 py-5 px-8 rounded-full bg-accent-500 text-primary-800 text  font-semibold shadow-xl shadow-slate-900 flex gap-8 items-center">
-      <p>
-        <span>👋</span> Don&apos;t forget to reserve your dates <br /> from{" "}
-        {format(new Date(range.from), "MMM dd yyyy")} to{" "}
-        {format(new Date(range.to), "MMM dd yyyy")}
+    <div className="fixed bottom-24 left-1/2 z-30 flex w-[calc(100%-1.5rem)] max-w-xl -translate-x-1/2 items-center gap-4 rounded-2xl bg-accent-500 px-5 py-4 text-primary-950 shadow-2xl sm:bottom-8 sm:rounded-full sm:px-7">
+      <CalendarDays className="hidden h-6 w-6 shrink-0 sm:block" />
+      <p className="flex-1 text-sm font-semibold leading-snug">
+        N’oubliez pas de réserver vos dates
+        <span className="block text-xs font-medium text-primary-900/80">
+          du {format(new Date(range.from), "dd MMM yyyy", { locale: fr })} au{" "}
+          {format(new Date(range.to), "dd MMM yyyy", { locale: fr })}
+        </span>
       </p>
       <button
-        className="rounded-full p-1 hover:bg-accent-600 transition-all"
+        type="button"
+        className="rounded-full p-1.5 transition-colors hover:bg-primary-950/10"
         onClick={resetRange}
+        aria-label="Fermer le rappel"
       >
-        <XMarkIcon className="h-5 w-5" />
+        <X className="h-5 w-5" />
       </button>
     </div>
   );

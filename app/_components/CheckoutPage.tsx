@@ -1,31 +1,24 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import {
   useStripe,
   useElements,
   PaymentElement,
 } from "@stripe/react-stripe-js";
-import convertToSubcurrency from "../_lib/convertToSubcurrency";
+import { AlertTriangle, Loader2, LockKeyhole } from "lucide-react";
 
-const CheckoutPage = ({ amount }: { amount: number }) => {
+const CheckoutPage = ({
+  amount,
+  clientSecret,
+}: {
+  amount: number;
+  clientSecret: string;
+}) => {
   const stripe = useStripe();
   const elements = useElements();
   const [errorMessage, setErrorMessage] = useState<string>();
-  const [clientSecret, setClientSecret] = useState("");
   const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    fetch("/api/create-payment-intent", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ amount: convertToSubcurrency(amount) }),
-    })
-      .then((res) => res.json())
-      .then((data) => setClientSecret(data.clientSecret));
-  }, [amount]);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -47,17 +40,14 @@ const CheckoutPage = ({ amount }: { amount: number }) => {
       elements,
       clientSecret,
       confirmParams: {
-        return_url: `https://cabin-escape-resor-web-site.lcl.host:44361/payment-success?amount=${amount}`,
+        // Stripe ajoute payment_intent, payment_intent_client_secret et
+        // redirect_status à l'URL de retour.
+        return_url: `${window.location.origin}/payment-success`,
       },
     });
 
     if (error) {
-      // This point is only reached if there's an immediate error when
-      // confirming the payment. Show the error to your customer (for example, payment details incomplete)
       setErrorMessage(error.message);
-    } else {
-      // The payment UI automatically closes with a success animation.
-      // Your customer is redirected to your `return_url`.
     }
 
     setLoading(false);
@@ -65,30 +55,41 @@ const CheckoutPage = ({ amount }: { amount: number }) => {
 
   if (!clientSecret || !stripe || !elements) {
     return (
-      <div className="flex items-center justify-center">
-        <div
-          className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-current border-e-transparent align-[-0.125em] text-surface motion-reduce:animate-[spin_1.5s_linear_infinite] dark:text-white"
-          role="status"
-        >
-          <span className="!absolute !-m-px !h-px !w-px !overflow-hidden !whitespace-nowrap !border-0 !p-0 ![clip:rect(0,0,0,0)]">
-            Loading...
-          </span>
-        </div>
+      <div className="flex flex-col items-center justify-center gap-3 py-8 text-primary-400">
+        <Loader2 className="h-6 w-6 animate-spin text-accent-400" />
+        <p className="text-xs">Préparation du paiement sécurisé…</p>
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white p-2 rounded-md">
-      {clientSecret && <PaymentElement />}
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="overflow-hidden rounded-2xl border border-white/10 bg-primary-950/40 p-4">
+        <PaymentElement />
+      </div>
 
-      {errorMessage && <div>{errorMessage}</div>}
+      {errorMessage && (
+        <p className="flex items-start gap-2 rounded-xl border border-rose-500/20 bg-rose-500/5 px-3 py-2 text-xs text-rose-300">
+          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          {errorMessage}
+        </p>
+      )}
 
       <button
         disabled={!stripe || loading}
-        className="text-white w-full p-5 bg-black mt-2 rounded-md font-bold disabled:opacity-50 disabled:animate-pulse"
+        className="btn-gold w-full disabled:cursor-not-allowed disabled:animate-pulse disabled:opacity-60"
       >
-        {!loading ? `Pay $${amount}` : "Processing..."}
+        {loading ? (
+          <>
+            <Loader2 className="h-4 w-4 animate-spin" />
+            Paiement en cours…
+          </>
+        ) : (
+          <>
+            <LockKeyhole className="h-4 w-4" />
+            Payer ${amount}
+          </>
+        )}
       </button>
     </form>
   );

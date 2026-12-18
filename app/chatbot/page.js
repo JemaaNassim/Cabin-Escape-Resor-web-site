@@ -1,198 +1,99 @@
-"use client";
-import { useState, useEffect, useRef } from "react";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
-import { Button } from "./ui/button";
+import ChatConversation from "../_components/chat/ChatConversation";
+import Link from "next/link";
 import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "./ui/card";
-import { Input } from "./ui/input";
-import { ScrollArea } from "./ui/scroll-area";
-import {
-  MessageCircle,
-  Send,
-  Loader2,
-  ArrowDownCircleIcon,
+  CalendarCheck,
+  CreditCard,
+  MessageSquareText,
+  ShieldCheck,
+  Sparkles,
+  Users,
 } from "lucide-react";
 
-import { motion, AnimatePresence } from "framer-motion";
-import { useChat } from "@ai-sdk/react";
+export const metadata = {
+  title: "Concierge IA",
+  description:
+    "Mira, votre concierge IA : disponibilités, tarifs, services et gestion des réservations du Cabin Escape Resort, 24h/24.",
+};
 
-export default function Chat1() {
-  const [isChatOpen, setIsChatOpen] = useState(false);
-  const {
-    messages,
-    input,
-    handleInputChange,
-    handleSubmit,
-    isLoading,
-    stop,
-    reload,
-    error,
-  } = useChat({ api: "/api/chat" });
+const capabilities = [
+  {
+    icon: MessageSquareText,
+    title: "Réponses instantanées",
+    text: "Tarifs, services, règles de séjour et conseils, en français ou en anglais.",
+  },
+  {
+    icon: CalendarCheck,
+    title: "Disponibilités en direct",
+    text: "Vérification des dates réelles et proposition d’alternatives.",
+  },
+  {
+    icon: Users,
+    title: "Réservations",
+    text: "Création, modification ou annulation d’un séjour après confirmation.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Paiement sécurisé à part",
+    text: "Le règlement se fait uniquement sur la page Stripe de votre espace client.",
+  },
+];
 
-  const toggelChat = () => {
-    setIsChatOpen(!isChatOpen);
-  };
-
+export default function Page() {
   return (
-    <div>
-      <AnimatePresence>
-        <motion.div
-          initial={{ opacity: 0, y: 100 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
-          whileHover={{ scale: 1.2 }}
-          whileTap={{ scale: 0.95 }}
-          className="fixed bottom-8 right-8 z-50"
-        >
-          <Button onClick={() => setIsChatOpen(!isChatOpen)}>
-            {!isChatOpen ? (
-              <MessageCircle className=" !h-9 !w-9" />
-            ) : (
-              <ArrowDownCircleIcon className=" !h-9 !w-9" />
-            )}
-          </Button>
-        </motion.div>
-      </AnimatePresence>
-      <AnimatePresence>
-        {isChatOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: 100 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
-            exit={{ opacity: 0, y: 100 }}
-            className="fixed bottom-24 right-8 z-50 w-[95%] md:w-[500px]"
-          >
-            <Card className="border-2 bg-slate-100 ">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3 text-black">
-                <CardTitle className="text-lg font-bold">
-                  Chat with Cabin Escape Resor AI
-                </CardTitle>
-                <Button
-                  onClick={toggelChat}
-                  size="sm"
-                  variant="ghost"
-                  className="px-2 py-0"
-                >
-                  <h1>X</h1> <span className="sr-only">Close chat</span>
-                </Button>
-              </CardHeader>
-              <CardContent>
-                <ScrollArea className="h-[300px] pr-4">
-                  {messages?.length === 0 && (
-                    <div className="w-full mt-32 text-gray-500 items-center justify-center flex gap-3">
-                      No messege yet.
-                    </div>
-                  )}
-                  {messages?.map((message, index) => (
-                    <div
-                      key={index}
-                      className={`mb-4 text-black ${
-                        message.role === "user" ? "text-right" : "text-left"
-                      }`}
-                    >
-                      <div
-                        className={`inline-block rounded-lg ${
-                          message.role === "user"
-                            ? "bg-primary text-primary-foreground"
-                            : "bg-muted"
-                        }`}
-                      >
-                        <ReactMarkdown
-                          remarkPlugins={[remarkGfm]}
-                          components={{
-                            code({
-                              node,
-                              inline,
-                              className,
-                              children,
-                              ...props
-                            }) {
-                              return inline ? (
-                                <code
-                                  {...props}
-                                  className="bg-gray-200 px-1 rounded"
-                                >
-                                  {children}
-                                </code>
-                              ) : (
-                                <pre
-                                  {...props}
-                                  className="bg-gray-200 p-2 rounded"
-                                >
-                                  <code>{children}</code>
-                                </pre>
-                              );
-                            },
-                            ul: ({ children }) => (
-                              <ul className="list-disc ml-4">{children}</ul>
-                            ),
-                            ol: ({ children }) => (
-                              <ol className="list-decimal ml-4">{children}</ol> // 🔧 ici tu avais mis <li> au lieu de <ol>
-                            ),
-                          }}
-                        >
-                          {message.content}
-                        </ReactMarkdown>
-                      </div>
-                    </div>
-                  ))}
-                  {isLoading && (
-                    <div className="w-full items-center flex justify-center gap-3">
-                      <Loader2 className="animate-spin h-5 w-5 text-primary" />
-                      <button
-                        className="underline"
-                        type="button"
-                        onClick={() => stop()}
-                      >
-                        abord
-                      </button>
-                    </div>
-                  )}
-                  {error && (
-                    <div className="w-full items-center flex justify-center gap-3">
-                      <div className="text-black">An error occurred</div>
-                      <button
-                        className="undeline text-black"
-                        type="button"
-                        onClick={() => reload()}
-                      >
-                        Retry
-                      </button>
-                    </div>
-                  )}
-                </ScrollArea>
-              </CardContent>
-              <CardFooter>
-                <form
-                  onSubmit={handleSubmit}
-                  className="flex w-full items-center space-x-2 "
-                >
-                  <input
-                    value={input}
-                    onChange={handleInputChange}
-                    className="flex-1 text-black "
-                    placeholder="Type your message here..."
-                  />
-                  <Button
-                    type="submit"
-                    className="size-9 bg-black"
-                    size="icon"
-                    disabled={isLoading}
-                  >
-                    <Send className="size-4  text-white" />
-                  </Button>
-                </form>
-              </CardFooter>
-            </Card>
-          </motion.div>
-        )}
-      </AnimatePresence>
+    <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
+      <div className="lg:sticky lg:top-24">
+        <p className="section-label">
+          <Sparkles className="h-3.5 w-3.5" />
+          Concierge IA
+        </p>
+        <h1 className="mt-3 font-display text-4xl font-semibold leading-tight text-primary-50 sm:text-5xl">
+          Bonjour, je suis <span className="text-gradient">Mira</span>
+        </h1>
+        <p className="mt-5 text-sm leading-relaxed text-primary-300 sm:text-base">
+          Votre concierge disponible 24h/24. Je connais les cabanes, les tarifs,
+          les services et je peux gérer vos réservations — tout sauf le
+          paiement, qui reste sécurisé sur votre espace client.
+        </p>
+
+        <div className="mt-8 space-y-4">
+          {capabilities.map(({ icon: Icon, title, text }) => (
+            <div key={title} className="flex gap-3">
+              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent-500/10 text-accent-300">
+                <Icon className="h-4 w-4" />
+              </span>
+              <div>
+                <p className="text-sm font-semibold text-primary-100">
+                  {title}
+                </p>
+                <p className="mt-0.5 text-xs leading-relaxed text-primary-400">
+                  {text}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-8 flex items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+          <CreditCard className="mt-0.5 h-5 w-5 shrink-0 text-accent-400" />
+          <p className="text-xs leading-relaxed text-primary-300">
+            Aucune carte bancaire n’est demandée dans le chat. Le paiement
+            s’effectue via le bouton « Payer » de{" "}
+            <Link
+              href="/account/reservations"
+              className="font-semibold text-accent-300 underline decoration-accent-500/40 underline-offset-2"
+            >
+              Mes réservations
+            </Link>
+            .
+          </p>
+        </div>
+
+        <Link href="/cabins" className="btn-outline mt-6">
+          Voir les cabanes
+        </Link>
+      </div>
+
+      <ChatConversation embedded />
     </div>
   );
 }

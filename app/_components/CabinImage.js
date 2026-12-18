@@ -4,7 +4,13 @@ import { useState } from "react";
 import Image from "next/image";
 import { PhotoIcon } from "@heroicons/react/24/outline";
 
-function CabinImage({ src, alt, sizes, className = "" }) {
+function CabinImage({
+  src,
+  alt,
+  sizes,
+  className = "",
+  priority = false,
+}) {
   const [hasError, setHasError] = useState(false);
 
   if (!src || hasError) {
@@ -27,6 +33,7 @@ function CabinImage({ src, alt, sizes, className = "" }) {
       sizes={sizes}
       alt={alt}
       className={className}
+      priority={priority}
       unoptimized
       onError={() => setHasError(true)}
     />

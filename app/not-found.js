@@ -1,18 +1,22 @@
 import Link from "next/link";
+import { Compass } from "lucide-react";
 
 function NotFound() {
   return (
-    <main className="text-center space-y-6 mt-4">
-      <h1 className="text-3xl font-semibold">
-        This page could not be found :(
+    <div className="mx-auto mt-10 flex max-w-lg flex-col items-center rounded-3xl border border-white/10 bg-primary-900/30 px-6 py-16 text-center">
+      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-500/10 text-accent-300">
+        <Compass className="h-7 w-7" />
+      </span>
+      <h1 className="mt-6 font-display text-3xl font-semibold text-primary-50">
+        Cette page semble s’être perdue en forêt
       </h1>
-      <Link
-        href="/"
-        className="inline-block bg-accent-500 text-primary-800 px-6 py-3 text-lg"
-      >
-        Go back home
+      <p className="mt-3 text-sm text-primary-300">
+        La page que vous cherchez n’existe pas ou a été déplacée.
+      </p>
+      <Link href="/" className="btn-gold mt-7">
+        Revenir à l’accueil
       </Link>
-    </main>
+    </div>
   );
 }
 

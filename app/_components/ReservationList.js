@@ -2,7 +2,6 @@
 
 import ReservationCard from "./ReservationCard";
 import { deleteBooking } from "../_lib/actions";
-
 import { useOptimistic } from "react";
 
 function ReservationList({ bookings }) {
@@ -19,7 +18,7 @@ function ReservationList({ bookings }) {
   }
 
   return (
-    <ul className="space-y-6">
+    <ul className="space-y-4">
       {optimisticBookings.map((booking) => (
         <ReservationCard
           booking={booking}

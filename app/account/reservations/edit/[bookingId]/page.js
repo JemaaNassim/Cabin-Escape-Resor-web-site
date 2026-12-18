@@ -1,58 +1,72 @@
+import { notFound } from "next/navigation";
 import SubmitButton from "@/app/_components/SubmitButton";
+import { auth } from "@/app/_lib/auth";
 import { updateBooking } from "@/app/_lib/actions";
-import { getBooking, getCabin } from "@/app/_lib/data-service";
+import { getBookingForGuest, getCabin } from "@/app/_lib/data-service";
 
 export default async function Page({ params }) {
+  const session = await auth();
+  if (!session?.user?.guestId) notFound();
+
   const { bookingId } = params;
-  const { numGuests, observations, cabinId } = await getBooking(bookingId);
+  const booking = await getBookingForGuest(bookingId, session.user.guestId);
+  if (!booking) notFound();
+
+  const { numGuests, observations, cabinId } = booking;
   const { maxCapacity } = await getCabin(cabinId);
 
   return (
     <div>
-      <h2 className="font-semibold text-2xl text-accent-400 mb-7">
-        Edit Reservation #{bookingId}
+      <h2 className="mb-2 font-display text-2xl font-semibold text-primary-50 sm:text-3xl">
+        Modifier la réservation #{bookingId}
       </h2>
+      <p className="mb-7 text-sm text-primary-300">
+        Ajustez le nombre de voyageurs ou vos demandes particulières. Les dates
+        restent inchangées ; le total est recalculé automatiquement côté serveur.
+      </p>
 
       <form
         action={updateBooking}
-        className="bg-primary-900 py-8 px-12 text-lg flex gap-6 flex-col"
+        className="flex max-w-2xl flex-col gap-5 rounded-3xl border border-white/10 bg-primary-900/30 p-6 text-base sm:p-8"
       >
         <input type="hidden" value={bookingId} name="bookingId" />
 
         <div className="space-y-2">
-          <label htmlFor="numGuests">How many guests?</label>
+          <label htmlFor="numGuests" className="text-sm font-medium text-primary-300">
+            Nombre de voyageurs
+          </label>
           <select
             name="numGuests"
             id="numGuests"
             defaultValue={numGuests}
-            className="px-5 py-3 bg-primary-200 text-primary-800 w-full shadow-sm rounded-sm"
+            className="field"
             required
           >
-            <option value="" key="">
-              Select number of guests...
-            </option>
             {Array.from({ length: maxCapacity }, (_, i) => i + 1).map((x) => (
               <option value={x} key={x}>
-                {x} {x === 1 ? "guest" : "guests"}
+                {x} {x === 1 ? "voyageur" : "voyageurs"}
               </option>
             ))}
           </select>
         </div>
 
         <div className="space-y-2">
-          <label htmlFor="observations">
-            Anything we should know about your stay?
+          <label htmlFor="observations" className="text-sm font-medium text-primary-300">
+            Demandes particulières
           </label>
           <textarea
             name="observations"
+            id="observations"
             defaultValue={observations}
-            className="px-5 py-3 bg-primary-200 text-primary-800 w-full shadow-sm rounded-sm"
+            rows={4}
+            className="field resize-none"
+            placeholder="Allergies, animaux, arrivée tardive…"
           />
         </div>
 
-        <div className="flex justify-end items-center gap-6">
-          <SubmitButton pendingLabel="Updating...">
-            Update reservation
+        <div className="flex justify-end border-t border-white/5 pt-5">
+          <SubmitButton pendingLabel="Mise à jour…">
+            Enregistrer les modifications
           </SubmitButton>
         </div>
       </form>

@@ -2,8 +2,14 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { PencilSquareIcon } from "@heroicons/react/24/solid";
+import {
+  CalendarDays,
+  CreditCard,
+  Pencil,
+  Users,
+} from "lucide-react";
 import { format, formatDistance, isPast, isToday, parseISO } from "date-fns";
+import { fr } from "date-fns/locale";
 import DeleteReservation from "./DeleteReservation";
 import CabinImage from "@/app/_components/CabinImage";
 
@@ -12,7 +18,8 @@ import PaymentModal from "./paiments";
 export const formatDistanceFromNow = (dateStr) =>
   formatDistance(parseISO(dateStr), new Date(), {
     addSuffix: true,
-  }).replace("about ", "");
+    locale: fr,
+  }).replace("environ ", "");
 
 function ReservationCard({ booking, onDelete }) {
   const [showModal, setShowModal] = useState(false);
@@ -24,87 +31,113 @@ function ReservationCard({ booking, onDelete }) {
     totalPrice,
     numGuests,
     created_at,
-    cabins: { name, image },
+    isPaid,
+    cabins,
   } = booking;
+
+  const cabinName = cabins?.name ?? "Cabane";
+  const cabinImage = cabins?.image;
 
   return (
     <>
-      <div className="flex border border-primary-800">
-        <div className="relative h-32 aspect-square">
-          <CabinImage
-            src={image}
-            alt={`Cabin ${name}`}
-            sizes="8rem"
-            className="object-cover border-r border-primary-800"
-            priority
-          />
-        </div>
+      <div className="overflow-hidden rounded-3xl border border-white/10 bg-primary-900/30 transition-colors hover:border-white/20">
+        <div className="flex flex-col sm:flex-row">
+          <div className="relative h-44 w-full sm:h-auto sm:w-44 sm:shrink-0">
+            <CabinImage
+              src={cabinImage}
+              alt={`Cabane ${cabinName}`}
+              sizes="(max-width: 640px) 100vw, 176px"
+              className="object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-primary-950/50 to-transparent sm:bg-gradient-to-r" />
+          </div>
 
-        <div className="flex-grow px-6 py-3 flex flex-col">
-          <div className="flex items-center justify-between">
-            <h3 className="text-xl font-semibold">
-              {numNights} nights in Cabin {name}
-            </h3>
-            {isPast(new Date(startDate)) ? (
-              <span className="bg-yellow-800 text-yellow-200 h-7 px-3 uppercase text-xs font-bold flex items-center rounded-sm">
-                past
+          <div className="flex flex-1 flex-col px-5 py-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-display text-lg font-semibold text-primary-50">
+                {numNights} nuits · {cabinName}
+              </h3>
+              <span
+                className={`inline-flex h-6 items-center rounded-full px-2.5 text-[0.6rem] font-bold uppercase tracking-[0.12em] ${
+                  isPast(new Date(startDate))
+                    ? "bg-primary-800 text-primary-400"
+                    : "bg-emerald-500/15 text-emerald-300"
+                }`}
+              >
+                {isPast(new Date(startDate)) ? "Passé" : "À venir"}
               </span>
-            ) : (
-              <span className="bg-green-800 text-green-200 h-7 px-3 uppercase text-xs font-bold flex items-center rounded-sm">
-                upcoming
+            </div>
+
+            <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-primary-300">
+              <CalendarDays className="h-4 w-4 text-accent-400" />
+              {format(new Date(startDate), "EEE dd MMM yyyy", { locale: fr })}
+              <span className="text-primary-600">→</span>
+              {format(new Date(endDate), "EEE dd MMM yyyy", { locale: fr })}
+              <span className="text-xs text-primary-500">
+                ({isToday(new Date(startDate))
+                  ? "aujourd’hui"
+                  : formatDistanceFromNow(startDate)})
               </span>
+            </p>
+
+            <div className="mt-4 flex flex-wrap items-baseline gap-4 border-t border-white/5 pt-3">
+              <p className="font-display text-xl font-semibold text-accent-300">
+                ${totalPrice}
+              </p>
+              <p className="flex items-center gap-1.5 text-sm text-primary-300">
+                <Users className="h-4 w-4 text-primary-500" />
+                {numGuests} voyageur{numGuests > 1 ? "s" : ""}
+              </p>
+              {isPaid ? (
+                <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-[0.6rem] font-bold uppercase tracking-[0.1em] text-emerald-300">
+                  Payé
+                </span>
+              ) : (
+                <span className="rounded-full bg-amber-500/15 px-2.5 py-1 text-[0.6rem] font-bold uppercase tracking-[0.1em] text-amber-300">
+                  En attente de paiement
+                </span>
+              )}
+              <p className="ml-auto text-[0.68rem] text-primary-500">
+                Réservé le{" "}
+                {format(new Date(created_at), "dd MMM yyyy", { locale: fr })}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex border-t border-white/10 sm:w-28 sm:flex-col sm:border-l sm:border-t-0">
+            {!isPast(new Date(startDate)) && (
+              <>
+                {!isPaid && (
+                  <Link
+                    href={`/account/reservations/edit/${id}`}
+                    className="group flex flex-1 items-center justify-center gap-2 border-r border-white/10 px-3 py-3 text-[0.62rem] font-bold uppercase tracking-[0.08em] text-primary-300 transition-colors hover:bg-accent-500 hover:text-primary-950 sm:border-b sm:border-r-0"
+                  >
+                    <Pencil className="h-4 w-4 text-primary-500 group-hover:text-primary-900" />
+                    Modifier
+                  </Link>
+                )}
+                <DeleteReservation bookingId={id} onDelete={onDelete} />
+                {!isPaid && (
+                  <button
+                    onClick={() => setShowModal(true)}
+                    className="flex flex-1 items-center justify-center gap-2 px-3 py-3 text-[0.62rem] font-bold uppercase tracking-[0.08em] text-primary-300 transition-colors hover:bg-accent-500 hover:text-primary-950"
+                  >
+                    <CreditCard className="h-4 w-4" />
+                    Payer
+                  </button>
+                )}
+              </>
             )}
           </div>
-
-          <p className="text-lg text-primary-300">
-            {format(new Date(startDate), "EEE, MMM dd yyyy")} (
-            {isToday(new Date(startDate))
-              ? "Today"
-              : formatDistanceFromNow(startDate)}
-            ) &mdash; {format(new Date(endDate), "EEE, MMM dd yyyy")}
-          </p>
-
-          <div className="flex gap-5 mt-auto items-baseline">
-            <p className="text-xl font-semibold text-accent-400">
-              ${totalPrice}
-            </p>
-            <p className="text-primary-300">&bull;</p>
-            <p className="text-lg text-primary-300">
-              {numGuests} guest{numGuests > 1 && "s"}
-            </p>
-            <p className="ml-auto text-sm text-primary-400">
-              Booked {format(new Date(created_at), "EEE, MMM dd yyyy, p")}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex flex-col border-l border-primary-800 w-[100px]">
-          {!isPast(new Date(startDate)) && (
-            <>
-              <Link
-                href={`/account/reservations/edit/${id}`}
-                className="group flex items-center gap-2 uppercase text-xs font-bold text-primary-300 border-b border-primary-800 flex-grow px-3 hover:bg-accent-600 transition-colors hover:text-primary-900"
-              >
-                <PencilSquareIcon className="h-5 w-5 text-primary-600 group-hover:text-primary-800 transition-colors" />
-                <span className="mt-1">Edit</span>
-              </Link>
-              <DeleteReservation bookingId={id} onDelete={onDelete} />
-              <button
-                onClick={() => setShowModal(true)}
-                className="uppercase text-xs font-bold text-primary-300 border-t border-primary-800 flex-grow px-3 hover:bg-accent-600 transition-colors hover:text-primary-900"
-              >
-                Pay Now
-              </button>
-            </>
-          )}
         </div>
       </div>
 
       {showModal && (
         <PaymentModal
+          bookingId={id}
           amount={totalPrice}
           onClose={() => setShowModal(false)}
-          cabinName={name}
+          cabinName={cabinName}
         />
       )}
     </>

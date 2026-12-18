@@ -3,6 +3,7 @@ import Google from "next-auth/providers/google";
 import { createGuest, getGuest } from "./data-service";
 
 const authConfig = {
+  trustHost: true,
   providers: [
     Google({
       clientId: process.env.AUTH_GOOGLE_ID,
@@ -17,16 +18,32 @@ const authConfig = {
       try {
         const existingGuest = await getGuest(user.email);
 
-        if (!existingGuest)
+        if (!existingGuest) {
           await createGuest({ email: user.email, fullName: user.name });
+          // Small delay to ensure DB consistency before session callback
+          await new Promise((resolve) => setTimeout(resolve, 100));
+        }
 
         return true;
-      } catch {
+      } catch (err) {
+        console.error("signIn callback error:", err);
         return false;
       }
     },
     async session({ session, user }) {
-      const guest = await getGuest(session.user.email);
+      // Retry getGuest a few times in case of replication lag
+      let guest = null;
+      for (let i = 0; i < 3; i++) {
+        guest = await getGuest(session.user.email);
+        if (guest) break;
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+
+      if (!guest) {
+        console.error("Guest not found for email:", session.user.email);
+        throw new Error("Guest profile not found. Please try signing in again.");
+      }
+
       session.user.guestId = guest.id;
       return session;
     },

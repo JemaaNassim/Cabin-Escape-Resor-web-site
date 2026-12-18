@@ -1,17 +1,25 @@
 "use client";
 
+import { AlertTriangle } from "lucide-react";
+
 export default function Error({ error, reset }) {
   return (
-    <main className="flex justify-center items-center flex-col gap-6">
-      <h1 className="text-3xl font-semibold">Something went wrong!</h1>
-      <p className="text-lg">{error.message}</p>
-
+    <div className="mx-auto mt-10 flex max-w-lg flex-col items-center rounded-3xl border border-rose-500/20 bg-rose-500/5 px-6 py-16 text-center">
+      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-500/15 text-rose-300">
+        <AlertTriangle className="h-7 w-7" />
+      </span>
+      <h1 className="mt-6 font-display text-3xl font-semibold text-primary-50">
+        Une erreur est survenue
+      </h1>
+      <p className="mt-3 max-w-sm text-sm text-primary-300">
+        {error.message || "Impossible de charger cette page pour le moment."}
+      </p>
       <button
-        className="inline-block bg-accent-500 text-primary-800 px-6 py-3 text-lg"
         onClick={reset}
+        className="mt-7 rounded-full bg-rose-500 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-rose-400"
       >
-        Try again
+        Réessayer
       </button>
-    </main>
+    </div>
   );
 }

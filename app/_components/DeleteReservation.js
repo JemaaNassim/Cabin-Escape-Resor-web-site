@@ -8,22 +8,22 @@ function DeleteReservation({ bookingId, onDelete }) {
   const [isPending, startTransition] = useTransition();
 
   function handleDelete() {
-    if (confirm("Are you sure you want to delete this reservation?"))
+    if (confirm("Supprimer définitivement cette réservation ?"))
       startTransition(() => onDelete(bookingId));
   }
 
   return (
     <button
       onClick={handleDelete}
-      className="group flex items-center gap-2 uppercase text-xs font-bold text-primary-300 flex-grow px-3 hover:bg-accent-600 transition-colors hover:text-primary-900"
+      className="group flex flex-1 items-center justify-center gap-2 border-r border-white/10 px-3 py-3 text-[0.62rem] font-bold uppercase tracking-[0.08em] text-primary-300 transition-colors hover:bg-rose-500 hover:text-white sm:border-b sm:border-r-0"
     >
       {!isPending ? (
         <>
-          <TrashIcon className="h-5 w-5 text-primary-600 group-hover:text-primary-800 transition-colors" />
-          <span className="mt-1">Delete</span>
+          <TrashIcon className="h-4 w-4 text-primary-500 group-hover:text-white" />
+          Supprimer
         </>
       ) : (
-        <span className="mx-auto">
+        <span className="mx-auto py-0.5">
           <SpinnerMini />
         </span>
       )}

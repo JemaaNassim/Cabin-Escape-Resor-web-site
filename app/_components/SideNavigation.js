@@ -11,19 +11,19 @@ import { usePathname } from "next/navigation";
 
 const navLinks = [
   {
-    name: "Home",
+    name: "Accueil",
     href: "/account",
-    icon: <HomeIcon className="h-5 w-5 text-primary-600" />,
+    icon: <HomeIcon className="h-4 w-4 text-primary-500" />,
   },
   {
-    name: "Reservations",
+    name: "Réservations",
     href: "/account/reservations",
-    icon: <CalendarDaysIcon className="h-5 w-5 text-primary-600" />,
+    icon: <CalendarDaysIcon className="h-4 w-4 text-primary-500" />,
   },
   {
-    name: "Guest profile",
+    name: "Mon profil",
     href: "/account/profile",
-    icon: <UserIcon className="h-5 w-5 text-primary-600" />,
+    icon: <UserIcon className="h-4 w-4 text-primary-500" />,
   },
 ];
 
@@ -31,23 +31,31 @@ function SideNavigation() {
   const pathname = usePathname();
 
   return (
-    <nav className="border-r border-primary-900">
-      <ul className="flex flex-col gap-2 h-full text-lg">
-        {navLinks.map((link) => (
-          <li key={link.name}>
-            <Link
-              className={`py-3 px-5 hover:bg-primary-900 hover:text-primary-100 transition-colors flex items-center gap-4 font-semibold text-primary-200 ${
-                pathname === link.href ? "bg-primary-900" : ""
-              }`}
-              href={link.href}
-            >
-              {link.icon}
-              <span>{link.name}</span>
-            </Link>
-          </li>
-        ))}
+    <nav className="rounded-2xl border border-white/10 bg-primary-900/20 p-2 lg:border-0 lg:border-r lg:border-white/10 lg:bg-transparent lg:p-0 lg:pr-4">
+      <ul className="flex gap-1 overflow-x-auto lg:h-full lg:flex-col lg:gap-1.5">
+        {navLinks.map((link) => {
+          const isActive = pathname === link.href;
 
-        <li className="mt-auto">
+          return (
+            <li key={link.name} className="shrink-0 lg:shrink">
+              <Link
+                className={`flex items-center gap-3 whitespace-nowrap rounded-xl px-4 py-3 text-sm font-semibold transition-colors ${
+                  isActive
+                    ? "bg-accent-500 text-primary-950"
+                    : "text-primary-300 hover:bg-white/5 hover:text-accent-200"
+                }`}
+                href={link.href}
+              >
+                <span className={isActive ? "text-primary-900" : ""}>
+                  {link.icon}
+                </span>
+                <span>{link.name}</span>
+              </Link>
+            </li>
+          );
+        })}
+
+        <li className="shrink-0 lg:mt-auto lg:shrink">
           <SignOutButton />
         </li>
       </ul>

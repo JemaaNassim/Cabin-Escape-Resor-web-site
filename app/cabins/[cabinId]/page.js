@@ -2,17 +2,16 @@ import Cabin from "@/app/_components/Cabin";
 import Reservation from "@/app/_components/Reservation";
 import Spinner from "@/app/_components/Spinner";
 import { getCabin, getCabins } from "@/app/_lib/data-service";
+import { ArrowDown } from "lucide-react";
 
-import Image from "next/image";
 import { Suspense } from "react";
 
-// export const metadata = {
-//   title: "Cabin",
-// };
-
 export async function generateMetadata({ params }) {
-  const { name } = await getCabin(params.cabinId);
-  return { title: `Cabin ${name}` };
+  const cabin = await getCabin(params.cabinId);
+  return {
+    title: `Cabane ${cabin.name}`,
+    description: cabin.description,
+  };
 }
 
 export async function generateStaticParams() {
@@ -27,13 +26,24 @@ export default async function Page({ params }) {
   const cabin = await getCabin(params.cabinId);
 
   return (
-    <div className="max-w-6xl mx-auto mt-8">
+    <div className="mx-auto max-w-6xl">
       <Cabin cabin={cabin} />
 
-      <div>
-        <h2 className="text-5xl font-semibold text-center mb-10 text-accent-400">
-          Reserve {cabin.name} today. Pay on arrival.
-        </h2>
+      <div id="reservation" className="mt-20 scroll-mt-24">
+        <div className="mb-8 text-center">
+          <p className="section-label justify-center">
+            <ArrowDown className="h-3.5 w-3.5" />
+            Réservation
+          </p>
+          <h2 className="mt-3 font-display text-3xl font-semibold text-primary-50 sm:text-4xl">
+            Réservez {cabin.name} en quelques instants
+          </h2>
+          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-primary-300">
+            Sélectionnez vos dates, indiquez le nombre de voyageurs et ajoutez
+            vos services. Le paiement se fait ensuite en ligne, en toute
+            sécurité.
+          </p>
+        </div>
 
         <Suspense fallback={<Spinner />}>
           <Reservation cabin={cabin} />
